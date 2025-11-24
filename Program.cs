@@ -1,4 +1,3 @@
-// --- NUEVAS LÍNEAS PARA CARGAR .ENV ---
 using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;

@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  api:
+    build: 
+      context: . 
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      # Railway inyectará automáticamente sus variables para la DB
+      # Aquí usamos la variable que la DB de Railway generará:
+      # La variable RAILWAY_POSTGRESQL_URL es inyectada automáticamente.
+      DATABASE_URL: ${RAILWAY_POSTGRESQL_URL}
+      JWT_KEY: ${JWT_KEY} # Debes definir esta variable en el dashboard de Railway
+      JWT_ISSUER: ${JWT_ISSUER}
+      # El puerto 8080 se establece para coincidir con el EXPOSE del Dockerfile
+      ASPNETCORE_URLS: http://+:8080
+    # Asegura que la API espere a que la DB esté lista
+    depends_on:
+      - db
+    
+  # 2. Servicio de la Base de Datos PostgreSQL
+  # Railway recomienda usar su servicio managed PostgreSQL, pero
+  # si quieres una DB local para desarrollo, puedes definirla así:
+  db:
+    image: postgres:15-alpine
+    # NO definimos puertos expuestos ya que solo la API debe acceder
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: studentdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      
+volumes:
+  postgres_data:

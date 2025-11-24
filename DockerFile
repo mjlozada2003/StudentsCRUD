@@ -1,0 +1,29 @@
+# ETAPA 1:(Compilación)
+# Usamos una imagen SDK para compilar la aplicación.
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copia el archivo de la solución y restaura las dependencias
+# Esto es más rápido ya que el paso de restauración se almacena en caché
+COPY ["StudentsCRUD.csproj", "StudentsCRUD/"]
+RUN dotnet restore "StudentsCRUD/StudentsCRUD.csproj"
+
+# Copia todos los archivos del proyecto
+COPY . .
+WORKDIR /src/StudentsCRUD
+
+# Publica la aplicación, configurada para ser ejecutable
+RUN dotnet publish "StudentsCRUD.csproj" -c Release -o /app/publish
+
+# ETAPA 2:(Ejecución)
+# Usamos una imagen runtime más ligera y segura para el despliegue final.
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+# El puerto 8080 es común en entornos de hosting modernos
+EXPOSE 8080
+
+# Copia el resultado de la publicación
+COPY --from=build /app/publish .
+
+# Define el punto de entrada de la aplicación
+ENTRYPOINT ["dotnet", "StudentsCRUD.dll"]
